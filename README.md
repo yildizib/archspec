@@ -49,7 +49,7 @@ Mimariyi tanımla → kanıt topla → kuralları doğrula → sapmaları raporl
 ---
 
 <a id="#en"></a>
-## ENGISH
+## ENGLISH
 
 **ArchSpec** is a plugin-based declarative DSL and toolset for defining, documenting and continuously verifying software architecture.
 

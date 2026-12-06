@@ -20,8 +20,8 @@ class SkillInstallTests(unittest.TestCase):
             p=self.path(a)
             self.assertTrue((p/"SKILL.md").is_file())
             self.assertTrue((p/"references/language-reference.md").is_file())
-            self.assertTrue((p/"assets/runtime/archspec/plugins/SourceScanner.java").is_file())
-            self.assertTrue((p/"assets/runtime/archspec/plugins/gradle_model.init.gradle").is_file())
+            self.assertTrue((p/"assets/runtime/archspec/plugins/java_scanner/SourceScanner.java").is_file())
+            self.assertTrue((p/"assets/runtime/archspec/plugins/java_scanner/gradle_model.init.gradle").is_file())
             self.assertTrue((p/MANIFEST).is_file())
     def test_selective(self):
         install(self.root,["claude"])

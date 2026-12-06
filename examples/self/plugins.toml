@@ -4,6 +4,7 @@ source_root = "."
 Core = "archspec.core"
 PluginRuntime = "archspec.plugins"
 CLI = "archspec.__main__"
+Application = "archspec.application"
 SkillInstaller = "archspec.skill_install"
 
 [html_report]

@@ -4,6 +4,7 @@ IMPORT "rules.arch"
 
 COMPONENT Core KIND module DESCRIPTION "Technology-independent compiler and conformance engine"
 COMPONENT PluginRuntime KIND module DESCRIPTION "Explicitly selected plugins, integrations and evidence collectors"
+COMPONENT Application KIND module DESCRIPTION "Application orchestration for generation and verification"
 COMPONENT CLI KIND adapter DESCRIPTION "Command-line orchestration"
 COMPONENT SkillInstaller KIND adapter DESCRIPTION "Project-local agent skill installation"
 OPERATION Core.Compile
@@ -11,8 +12,11 @@ OPERATION Core.Verify
 OPERATION PluginRuntime.Generate
 
 RELATION cli_core FROM CLI TO Core VIA dependency
+RELATION cli_application FROM CLI TO Application VIA dependency
+RELATION application_core FROM Application TO Core VIA dependency
+RELATION application_plugins FROM Application TO PluginRuntime VIA dependency
 RELATION cli_skills FROM CLI TO SkillInstaller VIA dependency
 RELATION cli_plugins FROM CLI TO PluginRuntime VIA dependency
 RELATION plugins_core FROM PluginRuntime TO Core VIA dependency
 
-DECISION IndependentCore BECAUSE "Compiler and rules must not depend on concrete plugins" ENFORCED_BY NoPluginInCore,NoCLIInCore,NoSkillInstallerInCore,ClosedDependencies
+DECISION IndependentCore BECAUSE "Compiler and rules must not depend on concrete plugins" ENFORCED_BY NoPluginInCore,NoCLIInCore,NoSkillInstallerInCore,NoApplicationInCore,ClosedDependencies

@@ -1,4 +1,4 @@
-import json,os,shutil,tempfile,unittest
+import json,os,shutil,tempfile,tomllib,unittest
 from pathlib import Path
 from html.parser import HTMLParser
 from archspec import compile_file,verify,SpecError,canonical
@@ -107,17 +107,27 @@ class ReportingTests(unittest.TestCase):
 class DogfoodTests(unittest.TestCase):
     def setUp(self):
         self.m=compile_file(SELF/"architecture/system.arch")
-        self.bindings={"Core":"archspec.core","PluginRuntime":"archspec.plugins","CLI":"archspec.__main__","SkillInstaller":"archspec.skill_install"}
+        self.bindings=tomllib.loads((SELF/"plugins.toml").read_text(encoding="utf-8"))["python_imports"]["packages"]
     def test_self_pass(self):
         e=json.loads(render("python_imports",self.m,{"source_root":str(ROOT),"packages":self.bindings})["evidence.json"])
         self.assertTrue(all(x["status"]=="PASS" for x in verify(self.m,e)["results"].values()))
     def test_core_plugin_mutation_detected(self):
         with tempfile.TemporaryDirectory() as d:
             dest=Path(d)/"archspec"; shutil.copytree(ROOT/"archspec",dest,ignore=shutil.ignore_patterns("__pycache__"))
-            core=dest/"core.py"; core.write_text(core.read_text()+"\nfrom .plugins import render\n")
+            core=dest/"core"/"__init__.py"; core.write_text(core.read_text()+"\nfrom ..plugins import render\n")
             e=json.loads(render("python_imports",self.m,{"source_root":d,"packages":self.bindings})["evidence.json"])
             r=verify(self.m,e)
             self.assertEqual(r["results"]["NoPluginInCore"]["status"],"FAIL")
+            self.assertEqual(r["results"]["NoCycles"]["status"],"FAIL")
+            self.assertEqual(r["results"]["ClosedDependencies"]["status"],"FAIL")
+
+    def test_core_application_mutation_detected(self):
+        with tempfile.TemporaryDirectory() as d:
+            dest=Path(d)/"archspec"; shutil.copytree(ROOT/"archspec",dest,ignore=shutil.ignore_patterns("__pycache__"))
+            core=dest/"core"/"__init__.py"; core.write_text(core.read_text()+"\nfrom ..application import verification_report\n")
+            e=json.loads(render("python_imports",self.m,{"source_root":d,"packages":self.bindings})["evidence.json"])
+            r=verify(self.m,e)
+            self.assertEqual(r["results"]["NoApplicationInCore"]["status"],"FAIL")
             self.assertEqual(r["results"]["NoCycles"]["status"],"FAIL")
             self.assertEqual(r["results"]["ClosedDependencies"]["status"],"FAIL")
 

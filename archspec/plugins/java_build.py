@@ -3,7 +3,7 @@ import json, os, shutil, subprocess, tempfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from ..core import SpecError,canonical
-from .java_compiler import document_profile,release_value
+from .java_profile import document_profile, release_value
 
 def _run(cmd,root,timeout):
     try:

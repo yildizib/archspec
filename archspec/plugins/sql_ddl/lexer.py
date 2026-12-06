@@ -50,4 +50,3 @@ def statements(ts,dialect):
     if depth:error(current,"unbalanced parentheses")
     if current:result.append(current)
     return result
-

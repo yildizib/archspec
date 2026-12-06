@@ -88,4 +88,3 @@ def parse_erd(source, *, structural=False):
         for k in ("left","right"):
             if r[k] not in entities: fail(r["line"],f"entity {r[k]} needs an attribute block")
     return entities,relations
-

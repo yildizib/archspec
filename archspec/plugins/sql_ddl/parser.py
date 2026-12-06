@@ -37,4 +37,3 @@ class Cursor:
         error(self.ts,"unterminated parentheses")
     def done(self):
         if self.rest():error(self.rest(),"unsupported clause: "+text(self.rest())[:120])
-

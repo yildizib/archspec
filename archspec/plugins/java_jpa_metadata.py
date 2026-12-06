@@ -234,4 +234,3 @@ def extract(raw, naming="identity", default_schema=""):
         tb["primary_key"].sort();tb["unique_groups"]=sorted({tuple(x) for x in tb["unique_groups"]})
     return {"format":"archspec.schema-evidence/v1","producer":"java_jpa_scanner","status":"PARTIAL" if issues or raw["errors"] or not entities else "COMPLETE",
             "scope":"source-declared JPA mappings; not provider-resolved physical schema","naming":naming,"tables":tables,"entities":entities,"relationships":relations,"foreign_keys":foreign_keys,"issues":issues,"parse_errors":raw["errors"]}
-

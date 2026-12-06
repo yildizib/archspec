@@ -52,4 +52,3 @@ def compilation_profile(c):
     if profile["release"] is not None and (profile["source"] is not None or profile["target"] is not None):
         raise SpecError("release and source/target are mutually exclusive")
     return profile,origin
-

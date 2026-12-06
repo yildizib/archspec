@@ -48,4 +48,3 @@ def render_schema(tables, composite_unique, links, model, c, warnings, dialect, 
         p=Path(d)/"root.arch";p.write_text("\n".join(["SYSTEM DDLValidation"]+[f"COMPONENT {k} KIND {v['kind']}" for k,v in model["components"].items()])+"\n"+fragment)
         compile_file(p)
     return {"imported.arch":fragment,"import-report.json":canonical({"status":"CONVERTED_WITH_WARNINGS" if warnings else "CONVERTED","dialect":dialect,"source_ddl":original_source,"script_mode":script_mode,"tables":tables,"entity_ids":ids,"links":resolved,"warnings":warnings,"validation":"generated fragment compiled with base component kinds; base unchanged"})}
-

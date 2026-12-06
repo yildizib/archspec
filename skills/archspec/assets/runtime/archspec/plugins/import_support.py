@@ -14,4 +14,3 @@ def read_sources(c):
         raise SpecError("sources must be a nonempty ordered list of paths")
     if len({Path(p).resolve() for p in paths})!=len(paths):raise SpecError("duplicate source file")
     return "\n".join(Path(p).read_text(encoding="utf-8-sig") for p in paths),paths
-

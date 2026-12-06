@@ -98,4 +98,3 @@ def compare(expected,actual,*,table_map=None,column_map=None,strict_extra=False)
     if not checks:check("NO_COMPARABLE_EVIDENCE","schema",True,None,available=False)
     counts={s:sum(x["status"]==s for x in checks) for s in ("PASS","FAIL","NOT_RUN")}
     return {"status":"FAIL" if counts["FAIL"] else "NOT_RUN" if counts["NOT_RUN"] else "PASS","counts":counts,"checks":checks}
-

@@ -106,4 +106,3 @@ def parse(source):
         if block:stack.append(full)
     if stack or ignore or not model_seen or not els:raise SpecError("incomplete or empty LikeC4 model")
     return els,relations,skipped
-

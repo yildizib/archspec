@@ -1,0 +1,4 @@
+interface:
+  display_name: "ArchSpec"
+  short_description: "Model and verify architecture contracts"
+  default_prompt: "Use ArchSpec to inspect, model, validate, compare, and verify this project's architecture."

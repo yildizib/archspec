@@ -1,0 +1,14 @@
+# Imported Mermaid ERD fragment; review import-report.json before merging.
+
+ENTITY CAR OWNER Workshop
+FIELD CAR.vin TYPE STRING PK
+FIELD CAR.plate TYPE STRING
+STORE CAR IN Database
+
+ENTITY VISIT OWNER Workshop
+FIELD VISIT.id TYPE UUID PK
+FIELD VISIT.vin TYPE STRING
+FIELD VISIT.mileage TYPE INT
+STORE VISIT IN Database
+
+LINK VISIT.vin REFERENCES CAR.vin

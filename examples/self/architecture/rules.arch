@@ -1,0 +1,7 @@
+RULE NoPluginInCore FORBID FROM Core TO PluginRuntime VIA dependency
+RULE NoCLIInCore FORBID FROM Core TO CLI VIA dependency
+RULE ClosedDependencies CLOSED DEPENDENCIES
+RULE NoCycles ACYCLIC DEPENDENCIES
+RULE PluginAPIRequiresCore REQUIRE RELATION plugins_core
+
+RULE NoSkillInstallerInCore FORBID FROM Core TO SkillInstaller VIA dependency

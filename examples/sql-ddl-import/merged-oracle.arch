@@ -1,0 +1,5 @@
+SYSTEM VehicleService
+COMPONENT Workshop KIND module
+COMPONENT Database KIND database
+
+IMPORT "generated/oracle/sql_ddl_import/imported.arch"

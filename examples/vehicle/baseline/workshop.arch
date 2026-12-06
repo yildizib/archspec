@@ -1,0 +1,15 @@
+COMPONENT Workshop KIND module WITHIN ServiceApp DESCRIPTION "Maintain vehicle and service history"
+OPERATION Workshop.Accept
+OPERATION Database.SaveVisit
+
+ENTITY Car OWNER Workshop
+FIELD Car.vin TYPE STRING PK
+FIELD Car.plate TYPE STRING OPTIONAL
+STORE Car IN Database
+
+ENTITY Visit OWNER Workshop
+FIELD Visit.id TYPE UUID PK
+FIELD Visit.vin TYPE STRING
+FIELD Visit.mileage TYPE INT
+LINK Visit.vin REFERENCES Car.vin
+STORE Visit IN Database

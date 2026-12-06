@@ -1,0 +1,36 @@
+// Metadata-only task for trusted Gradle builds; does not depend on compileJava.
+import groovy.json.JsonOutput
+gradle.projectsEvaluated {
+    def root = gradle.rootProject
+    root.tasks.register("archspecResolveJavaModel") {
+        if (System.getProperty("archspec.model.prepare") == "true") {
+            dependsOn(root.allprojects.findAll { it.plugins.hasPlugin("java") }.collect { p ->
+                p.tasks.named(p.extensions.getByName("sourceSets").getByName("main").classesTaskName)
+            })
+        }
+        doLast {
+            def modules = []
+            def skipped = []
+            root.allprojects.sort { it.path }.each { p ->
+                if (!p.plugins.hasPlugin("java")) {
+                    skipped.add(p.path)
+                } else {
+                    def main = p.extensions.getByName("sourceSets").getByName("main")
+                    modules.add([
+                        id: p.path,
+                        directory: p.projectDir.canonicalPath,
+                        source_roots: main.allJava.srcDirs.collect { it.canonicalPath }.sort(),
+                        source_files: main.allJava.files.findAll { it.isFile() && it.name.endsWith(".java") }.collect { it.canonicalPath }.sort(),
+                        classpath: main.compileClasspath.files.collect { it.canonicalPath },
+                        release: p.tasks.named(main.compileJavaTaskName).get().options.release.orNull,
+                        source: p.tasks.named(main.compileJavaTaskName).get().options.release.orNull == null ? p.tasks.named(main.compileJavaTaskName).get().sourceCompatibility : null,
+                        target: p.tasks.named(main.compileJavaTaskName).get().options.release.orNull == null ? p.tasks.named(main.compileJavaTaskName).get().targetCompatibility : null
+                    ])
+                }
+            }
+            def destination = System.getProperty("archspec.model.output")
+            if (!destination) throw new GradleException("Missing archspec.model.output")
+            new File(destination).setText(JsonOutput.toJson([modules:modules, skipped:skipped]), "UTF-8")
+        }
+    }
+}

@@ -1,0 +1,79 @@
+{
+  "backend": "jdk-compiler",
+  "compiler_errors": [],
+  "covered_modes": [
+    "dependency"
+  ],
+  "mapped_components": [
+    "Reception",
+    "Workshop"
+  ],
+  "missing_components": [],
+  "relations": [
+    {
+      "from": "Reception",
+      "mode": "dependency",
+      "origins": [
+        {
+          "column": 16,
+          "file": "example/reception/Intake.java",
+          "line": 7,
+          "reference": "example.workshop.Service"
+        },
+        {
+          "column": 16,
+          "file": "example/reception/Intake.java",
+          "line": 7,
+          "reference": "example.workshop.Service#<init>"
+        },
+        {
+          "column": 16,
+          "file": "example/reception/Intake.java",
+          "line": 7,
+          "reference": "example.workshop.Service#accept"
+        },
+        {
+          "column": 20,
+          "file": "example/reception/Intake.java",
+          "line": 7,
+          "reference": "example.workshop.Service"
+        }
+      ],
+      "to": "Workshop"
+    },
+    {
+      "from": "Workshop",
+      "mode": "dependency",
+      "origins": [
+        {
+          "column": 12,
+          "file": "example/workshop/Service.java",
+          "line": 7,
+          "reference": "example.reception.Intake"
+        },
+        {
+          "column": 16,
+          "file": "example/workshop/Service.java",
+          "line": 8,
+          "reference": "example.reception.Intake"
+        },
+        {
+          "column": 16,
+          "file": "example/workshop/Service.java",
+          "line": 8,
+          "reference": "example.reception.Intake#<init>"
+        },
+        {
+          "column": 20,
+          "file": "example/workshop/Service.java",
+          "line": 8,
+          "reference": "example.reception.Intake"
+        }
+      ],
+      "to": "Reception"
+    }
+  ],
+  "scanned_files": 2,
+  "scope": "JDK compiler-resolved Java source type/member references among mapped packages; no annotation processing, reflection, DI runtime or generated code; unused imports excluded",
+  "unmapped_files": []
+}

@@ -1,0 +1,11 @@
+erDiagram
+    CAR ||--o{ VISIT : "has"
+    CAR {
+        string vin PK
+        string plate
+    }
+    VISIT {
+        uuid id PK
+        string vin FK
+        int mileage
+    }

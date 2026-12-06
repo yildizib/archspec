@@ -1,0 +1,18 @@
+SYSTEM ArchSpec
+
+IMPORT "rules.arch"
+
+COMPONENT Core KIND module DESCRIPTION "Technology-independent compiler and conformance engine"
+COMPONENT PluginRuntime KIND module DESCRIPTION "Explicitly selected plugins, integrations and evidence collectors"
+COMPONENT CLI KIND adapter DESCRIPTION "Command-line orchestration"
+COMPONENT SkillInstaller KIND adapter DESCRIPTION "Project-local agent skill installation"
+OPERATION Core.Compile
+OPERATION Core.Verify
+OPERATION PluginRuntime.Generate
+
+RELATION cli_core FROM CLI TO Core VIA dependency
+RELATION cli_skills FROM CLI TO SkillInstaller VIA dependency
+RELATION cli_plugins FROM CLI TO PluginRuntime VIA dependency
+RELATION plugins_core FROM PluginRuntime TO Core VIA dependency
+
+DECISION IndependentCore BECAUSE "Compiler and rules must not depend on concrete plugins" ENFORCED_BY NoPluginInCore,NoCLIInCore,NoSkillInstallerInCore,ClosedDependencies

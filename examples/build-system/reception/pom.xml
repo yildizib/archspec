@@ -1,0 +1,6 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent><groupId>example.archspec</groupId><artifactId>build-example</artifactId><version>1.0.0</version></parent>
+  <artifactId>reception</artifactId>
+<dependencies><dependency><groupId>example.archspec</groupId><artifactId>workshop</artifactId><version>1.0.0</version></dependency></dependencies>
+</project>

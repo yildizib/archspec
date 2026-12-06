@@ -1,0 +1,10 @@
+ENTITY car OWNER Workshop
+FIELD car.id TYPE INT PK
+FIELD car.plate TYPE STRING OPTIONAL
+STORE car IN Database
+
+ENTITY visit OWNER Workshop
+FIELD visit.id TYPE INT PK
+FIELD visit.car_id TYPE INT
+STORE visit IN Database
+LINK visit.car_id REFERENCES car.id

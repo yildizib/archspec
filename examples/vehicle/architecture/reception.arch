@@ -1,0 +1,2 @@
+COMPONENT Reception KIND module WITHIN ServiceApp DESCRIPTION "Accept customer and vehicle information"
+OPERATION Reception.Accept

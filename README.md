@@ -1,9 +1,8 @@
-[TR](#tr) | [ENG](#en)
+[TR](#turkce) | [ENG](#english)
 
 # ArchSpec
 
 *Architecture as Code · Continuous Architecture Governance*
-<a id="#tr"></a>
 ## TURKCE
 
 **ArchSpec**, yazılım mimarisini tanımlamak, belgelemek ve uygulamanın mimariye uyumunu sürekli doğrulamak için geliştirilmiş, eklenti tabanlı bir deklaratif DSL ve araç setidir.
@@ -44,11 +43,15 @@ archspec generate architecture/system.arch --plugin mermaid --out generated
 
 Mimariyi tanımla → kanıt topla → kuralları doğrula → sapmaları raporla. Doğrulama sonuçları CI/CD kalite kapısına bağlanabilir; AI agent'lar da aynı sözleşmeyi gelişim sürecinde kullanabilir.
 
+### Dokümantasyon
+
+- [Dil Referansı](ArchSpec-0.4.5.4-Complete-Language-Reference.md)
+- [Kullanım Kılavuzu — CLI, CI/CD ve Skill](ArchSpec-0.4.5.4-Usage-Guide.md)
+
 **Durum:** 0.4.5.4, 14 yerleşik plugin. Deneysel bir sürümdür. Doğrulama desteklenen kanıtlarla sınırlıdır; statik analiz çalışma zamanı davranışını kanıtlamaz. ArchUnit ve k6 eklentileri test kaynakları üretir, testleri çalıştırmaz.
 
 ---
 
-<a id="#en"></a>
 ## ENGLISH
 
 **ArchSpec** is a plugin-based declarative DSL and toolset for defining, documenting and continuously verifying software architecture.
@@ -88,5 +91,10 @@ archspec generate architecture/system.arch --plugin mermaid --out generated
 ```
 
 Define the architecture → collect evidence → verify rules → report drift. Verification results can become CI/CD quality gates; AI agents can use the same contract during development.
+
+### Documentation
+
+- [Language Reference](ArchSpec-0.4.5.4-Complete-Language-Reference.md)
+- [Usage Guide — CLI, CI/CD and Skill](ArchSpec-0.4.5.4-Usage-Guide.md)
 
 **Status:** 0.4.5.4, 14 built-in plugins. Experimental release. Verification is limited to supported evidence; static analysis does not prove runtime behavior. ArchUnit and k6 plugins generate test sources rather than executing them.

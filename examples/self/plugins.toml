@@ -1,0 +1,14 @@
+[python_imports]
+source_root = "."
+[python_imports.packages]
+Core = "archspec.core"
+PluginRuntime = "archspec.plugins"
+CLI = "archspec.__main__"
+SkillInstaller = "archspec.skill_install"
+
+[html_report]
+evidence = "examples/self/generated/python_imports/evidence.json"
+
+[ai_context]
+evidence = "examples/self/generated/python_imports/evidence.json"
+component = "Core"

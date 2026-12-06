@@ -1,0 +1,7 @@
+[likec4_import]
+source = "examples/likec4-import/model.c4"
+[likec4_import.kinds]
+component = "module"
+[likec4_import.relation_modes]
+"service.reception->service.workshop" = "call"
+"service.workshop->db" = "sql"

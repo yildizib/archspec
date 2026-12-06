@@ -1,0 +1,4 @@
+FLOW VehicleAcceptance
+    STEP accept CALL Workshop.Accept
+    STEP save CALL Database.SaveVisit
+END

@@ -1,0 +1,11 @@
+[python_imports]
+source_root = "examples/vehicle/code_violation"
+[python_imports.packages]
+Reception = "example.reception"
+Workshop = "example.workshop"
+
+[java_scanner]
+source_roots = ["examples/vehicle/java_violation/src/main/java"]
+[java_scanner.packages]
+Reception = "example.reception"
+Workshop = "example.workshop"

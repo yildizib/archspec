@@ -47,6 +47,7 @@ Mimariyi tanımla → kanıt topla → kuralları doğrula → sapmaları raporl
 **Durum:** 0.4.5.4, 14 yerleşik plugin. Deneysel bir sürümdür. Doğrulama desteklenen kanıtlarla sınırlıdır; statik analiz çalışma zamanı davranışını kanıtlamaz. ArchUnit ve k6 eklentileri test kaynakları üretir, testleri çalıştırmaz.
 
 ---
+
 <a id="#eng" />
 ## ENG
 

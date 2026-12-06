@@ -1,10 +1,10 @@
-[TR](#tr) | [ENG](#eng)
+[TR](#tr) | [ENG](#en)
 
 # ArchSpec
 
 *Architecture as Code · Continuous Architecture Governance*
 <a id="#tr" />
-## TR
+## TURCE
 
 **ArchSpec**, yazılım mimarisini tanımlamak, belgelemek ve uygulamanın mimariye uyumunu sürekli doğrulamak için geliştirilmiş, eklenti tabanlı bir deklaratif DSL ve araç setidir.
 
@@ -48,8 +48,9 @@ Mimariyi tanımla → kanıt topla → kuralları doğrula → sapmaları raporl
 
 ---
 
-<a id="#eng" />
-## ENG
+<a id="#en" />
+
+## ENGISH
 
 **ArchSpec** is a plugin-based declarative DSL and toolset for defining, documenting and continuously verifying software architecture.
 

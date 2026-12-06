@@ -43,6 +43,14 @@ archspec generate architecture/system.arch --plugin mermaid --out generated
 
 Mimariyi tanımla → kanıt topla → kuralları doğrula → sapmaları raporla. Doğrulama sonuçları CI/CD kalite kapısına bağlanabilir; AI agent'lar da aynı sözleşmeyi gelişim sürecinde kullanabilir.
 
+### Kaynak kod yapısı
+
+- `archspec/core/`: bağımsız DSL derleyicisi ve doğrulama motoru.
+- `archspec/plugins/<plugin_name>/`: her yerleşik plugin için ayrı paket ve kendi yardımcıları.
+- `archspec/plugins/common/`: birden fazla plugin'in kullandığı ortak yardımcılar.
+- `archspec/plugins/_compat/`: eski Python import yollarını koruyan ince uyumluluk katmanı.
+- `archspec/application.py`, `archspec/__main__.py`: ortak iş akışı ve CLI adaptörü.
+
 ### Dokümantasyon
 
 - [Dil Referansı](ArchSpec-0.4.5.4-Complete-Language-Reference.md)
@@ -91,6 +99,14 @@ archspec generate architecture/system.arch --plugin mermaid --out generated
 ```
 
 Define the architecture → collect evidence → verify rules → report drift. Verification results can become CI/CD quality gates; AI agents can use the same contract during development.
+
+### Source layout
+
+- `archspec/core/`: independent DSL compiler and verification engine.
+- `archspec/plugins/<plugin_name>/`: one package per built-in plugin, with its own helpers.
+- `archspec/plugins/common/`: helpers shared by multiple plugins.
+- `archspec/plugins/_compat/`: thin compatibility aliases for previous Python import paths.
+- `archspec/application.py`, `archspec/__main__.py`: application orchestration and CLI adapter.
 
 ### Documentation
 

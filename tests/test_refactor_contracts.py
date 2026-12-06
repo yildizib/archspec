@@ -1,4 +1,5 @@
 """Compatibility and consistency checks for the refactored module boundaries."""
+import importlib
 import json
 from pathlib import Path
 import tempfile
@@ -19,6 +20,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class RefactorContractTests(unittest.TestCase):
+    def test_every_builtin_has_a_canonical_package(self):
+        from archspec.plugins import BUILTINS, load
+        plugins = ROOT / "archspec/plugins"
+        self.assertEqual({p.name for p in plugins.glob("*.py")}, {"__init__.py"})
+        for name in BUILTINS:
+            with self.subTest(name=name):
+                package = importlib.import_module(f"archspec.plugins.{name}")
+                self.assertEqual(Path(package.__file__).resolve(), (plugins / name / "__init__.py").resolve())
+                self.assertIs(load(name), package.generate)
+
     def test_existing_import_paths(self):
         pairs = (
             (sql_ddl_import.lex, lexer.lex),

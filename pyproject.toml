@@ -12,5 +12,6 @@ archspec = "archspec.__main__:main"
 include = ["archspec*"]
 
 [tool.setuptools.package-data]
-"archspec.plugins" = ["SourceScanner.java", "JpaSourceScanner.java", "gradle_model.init.gradle"]
+"archspec.plugins.java_scanner" = ["SourceScanner.java", "gradle_model.init.gradle"]
+"archspec.plugins.java_jpa_scanner" = ["JpaSourceScanner.java"]
 "archspec" = ["skill_bundle/SKILL.template.md", "skill_bundle/agents/*.yaml", "skill_bundle/references/*.md"]

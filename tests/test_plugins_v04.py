@@ -114,7 +114,7 @@ class DogfoodTests(unittest.TestCase):
     def test_core_plugin_mutation_detected(self):
         with tempfile.TemporaryDirectory() as d:
             dest=Path(d)/"archspec"; shutil.copytree(ROOT/"archspec",dest,ignore=shutil.ignore_patterns("__pycache__"))
-            core=dest/"core.py"; core.write_text(core.read_text()+"\nfrom .plugins import render\n")
+            core=dest/"core"/"__init__.py"; core.write_text(core.read_text()+"\nfrom ..plugins import render\n")
             e=json.loads(render("python_imports",self.m,{"source_root":d,"packages":self.bindings})["evidence.json"])
             r=verify(self.m,e)
             self.assertEqual(r["results"]["NoPluginInCore"]["status"],"FAIL")
@@ -124,7 +124,7 @@ class DogfoodTests(unittest.TestCase):
     def test_core_application_mutation_detected(self):
         with tempfile.TemporaryDirectory() as d:
             dest=Path(d)/"archspec"; shutil.copytree(ROOT/"archspec",dest,ignore=shutil.ignore_patterns("__pycache__"))
-            core=dest/"core.py"; core.write_text(core.read_text()+"\nfrom .application import verification_report\n")
+            core=dest/"core"/"__init__.py"; core.write_text(core.read_text()+"\nfrom ..application import verification_report\n")
             e=json.loads(render("python_imports",self.m,{"source_root":d,"packages":self.bindings})["evidence.json"])
             r=verify(self.m,e)
             self.assertEqual(r["results"]["NoApplicationInCore"]["status"],"FAIL")

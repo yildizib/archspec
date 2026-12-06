@@ -4,9 +4,13 @@ Plugin code executes only when explicitly selected; no plugin is run by compilat
 import copy
 from importlib import import_module
 from importlib.metadata import entry_points
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 
 from ..core import SpecError
+
+# The secondary path contains only lazy legacy aliases; built-ins stay in their
+# canonical directories, and importing the registry does not load plugins.
+__path__.append(str(Path(__file__).with_name("_compat")))
 
 BUILTINS = {
     "mermaid",

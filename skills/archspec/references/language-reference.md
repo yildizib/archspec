@@ -460,10 +460,10 @@ v0.4 consolidates the proposed stabilization, compiler-backed source scanning, a
 
 ## 1. Core isolation
 
-`archspec/core.py` and `archspec/__main__.py` are byte-identical to v0.3. The compiler emits the same IR version. The plugin loader registers optional plugins; Java is invoked only when explicitly selecting java_scanner with backend = "compiler". The basic parser requires Python 3.11+ and standard library only.
+The frozen core implementation now lives in `archspec/core/__init__.py` with its original contents unchanged. CLI orchestration lives outside core. The compiler preserves both IR 0.3 and 0.4 contracts. The plugin loader registers optional plugins; Java is invoked only when explicitly selecting java_scanner with backend = "compiler". The basic parser requires Python 3.11+ and standard library only.
 
 New plugin-local files:
-- java_compiler.py / SourceScanner.java: JDK source AST + compiler semantic resolution.
+- java_scanner/compiler.py / java_scanner/SourceScanner.java: JDK source AST + compiler semantic resolution.
 - java_support.py: shared package-name helper for Java plugins.
 - html_report.py: comparison graphs, coverage, rule results, origins, optional baseline diff.
 - ai_context.py: small component-scoped Markdown context.

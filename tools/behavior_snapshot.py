@@ -124,7 +124,7 @@ def snapshot(repo, fixture):
         p = subprocess.run([sys.executable, str(launcher), "validate", str(repo / path)], capture_output=True, text=True, cwd=project)
         assert p.returncode == 0, p.stderr
         results["portable_" + agent] = {"returncode": p.returncode, "stdout": p.stdout, "stderr": p.stderr}
-    results["core_hash"] = hashlib.sha256(Path("archspec/core.py").read_bytes()).hexdigest()
+    results["core_hash"] = hashlib.sha256(Path(sys.modules["archspec.core"].__file__).read_bytes()).hexdigest()
     results["plugin_names"] = sorted(BUILTINS)
     assert len(BUILTINS) == 14
     text = json.dumps(results, indent=2, sort_keys=True, ensure_ascii=False) + "\n"

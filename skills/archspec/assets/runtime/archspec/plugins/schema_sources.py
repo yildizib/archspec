@@ -2,8 +2,10 @@
 import re
 from pathlib import Path
 from ..core import SpecError
-from .sql_ddl_import import Cursor, lex, statements, split_top, word, text, COMMON, VENDOR, DIALECTS
-from .mermaid_erd_import import TYPEMAP, parse_erd
+from .sql_ddl.dialects import COMMON, VENDOR, DIALECTS
+from .sql_ddl.lexer import lex, statements, split_top, word, text
+from .sql_ddl.parser import Cursor
+from .mermaid_erd_parser import TYPEMAP, parse_erd
 
 def sql_static(path,dialect):
     """CREATE TABLE snapshots (including PK-less associations); no migration execution."""

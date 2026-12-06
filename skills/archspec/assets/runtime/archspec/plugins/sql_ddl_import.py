@@ -2,102 +2,14 @@
 import re,tempfile
 from pathlib import Path
 from ..core import ID,TYPES,SpecError,compile_file,canonical
-from .likec4_import import mapping
 
-DIALECTS={"postgresql","mysql","mssql","oracle"}
-LEX=re.compile(r"--[^\n]*|/\*[\s\S]*?\*/|'(?:''|[^'])*'|\"(?:\"\"|[^\"])*\"|`(?:``|[^`])*`|\[(?:\]\]|[^\]])*\]|[A-Za-z_][A-Za-z0-9_$#]*|[0-9]+(?:\.[0-9]+)?|\s+|.",re.S)
-COMMON={"int":"INT","integer":"INT","smallint":"INT","bigint":"INT","decimal":"DECIMAL","numeric":"DECIMAL",
-        "char":"STRING","varchar":"STRING","character":"STRING","character varying":"STRING","text":"STRING",
-        "date":"DATETIME","timestamp":"DATETIME","datetime":"DATETIME","boolean":"BOOL","bool":"BOOL","uuid":"UUID"}
-VENDOR={
- "postgresql":{"serial":"INT","bigserial":"INT","smallserial":"INT","timestamp without time zone":"DATETIME","timestamp with time zone":"DATETIME","timestamptz":"DATETIME"},
- "mysql":{"tinyint":"INT","mediumint":"INT","longtext":"STRING","mediumtext":"STRING","tinytext":"STRING","nchar":"STRING","nvarchar":"STRING"},
- "mssql":{"uniqueidentifier":"UUID","nvarchar":"STRING","nchar":"STRING","ntext":"STRING","tinyint":"INT","bit":"BOOL","datetime2":"DATETIME","smalldatetime":"DATETIME","datetimeoffset":"DATETIME","money":"DECIMAL","smallmoney":"DECIMAL"},
- "oracle":{"varchar2":"STRING","nvarchar2":"STRING","nchar":"STRING","clob":"STRING","nclob":"STRING","number":"DECIMAL","timestamp with time zone":"DATETIME","timestamp with local time zone":"DATETIME"}
-}
-def lex(source,dialect):
-    out=[];line=1
-    for m in (re.compile(r"#[^\n]*|"+LEX.pattern,re.S) if dialect=="mysql" else LEX).finditer(source):
-        s=m.group(); n=line; line+=s.count("\n")
-        if s.isspace() or s.startswith(("--","/*")) and len(s)>1 or dialect=="mysql" and s.startswith("#"): continue
-        if s in {"'",'"',"`","["} or s=="/" and source[m.start():m.start()+2]=="/*":
-            raise SpecError(f"SQL line {n}: unterminated literal/comment/identifier")
-        if s.startswith("'"): kind="literal"
-        elif s.startswith(('"',"`","[")):
-            if s.startswith("`") and dialect!="mysql" or s.startswith("[") and dialect!="mssql":
-                raise SpecError(f"SQL line {n}: identifier quoting not supported in {dialect}")
-            kind="quoted"
-        else: kind="word"
-        out.append((kind,s,n))
-    return out
-
-def word(t):return t[1].upper() if t[0]=="word" else ""
-def text(ts):return " ".join(t[1] for t in ts)
-def error(ts,msg):raise SpecError(f"SQL line {ts[0][2] if ts else '?'}: {msg}")
-def is_word(ts,*words):return len(ts)>=len(words) and all(word(t)==w for t,w in zip(ts,words))
-def split_top(ts,separator):
-    groups=[];start=depth=0
-    for i,t in enumerate(ts):
-        w=word(t)
-        if w=="(":depth+=1
-        elif w==")":depth-=1
-        if depth<0:error(ts,"unbalanced parentheses")
-        if w==separator and depth==0:
-            groups.append(ts[start:i]);start=i+1
-    if depth:error(ts,"unbalanced parentheses")
-    groups.append(ts[start:]);return groups
-
-def statements(ts,dialect):
-    result=[];current=[];depth=0
-    for i,t in enumerate(ts):
-        w=word(t)
-        alone=(i==0 or ts[i-1][2]!=t[2]) and (i==len(ts)-1 or ts[i+1][2]!=t[2])
-        if depth==0 and (w==";" or alone and (dialect=="mssql" and w=="GO" or dialect=="oracle" and w=="/")):
-            if current:result.append(current);current=[]
-            continue
-        if w=="(":depth+=1
-        elif w==")":depth-=1
-        if depth<0:error(current+[t],"unbalanced parentheses")
-        current.append(t)
-    if depth:error(current,"unbalanced parentheses")
-    if current:result.append(current)
-    return result
-
-class Cursor:
-    def __init__(self,ts,dialect):self.ts=ts;self.i=0;self.dialect=dialect
-    def rest(self):return self.ts[self.i:]
-    def take(self,*words):
-        if is_word(self.rest(),*words):self.i+=len(words);return True
-        return False
-    def need(self,*words):
-        if not self.take(*words):error(self.rest() or self.ts,"expected "+" ".join(words))
-    def ident(self):
-        if not self.rest():error(self.ts,"expected identifier")
-        kind,s,n=self.ts[self.i];self.i+=1
-        if kind=="quoted":
-            q=s[0]; s=s[1:-1]
-            s=s.replace("]]","]") if q=="[" else s.replace(q+q,q)
-        elif kind=="word" and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_$#]*",s):
-            if self.dialect=="postgresql":s=s.lower()
-            elif self.dialect=="oracle":s=s.upper()
-        else:error([(kind,s,n)],"expected identifier")
-        if not s or "." in s or "\n" in s:error(self.ts,"empty/dotted quoted identifier unsupported")
-        return s
-    def qname(self):
-        name=self.ident()
-        while self.take("."):name+="."+self.ident()
-        return name
-    def group(self):
-        self.need("(");start=self.i;depth=1
-        while self.rest():
-            w=word(self.ts[self.i])
-            if w=="(":depth+=1
-            elif w==")":depth-=1
-            self.i+=1
-            if not depth:return self.ts[start:self.i-1]
-        error(self.ts,"unterminated parentheses")
-    def done(self):
-        if self.rest():error(self.rest(),"unsupported clause: "+text(self.rest())[:120])
+from .import_support import mapping, read_sources
+from .sql_ddl.dialects import COMMON, DIALECTS, VENDOR
+from .sql_ddl.lexer import LEX, error, is_word, lex, split_top, statements, text, word
+from .sql_ddl.parser import Cursor
+from .sql_ddl.renderer import render_schema
+from .sql_ddl.schema import resolve_constraints
+from .sql_ddl.migration import load_sources
 
 def convert(source,model,c):
     dialect=c.get("dialect")
@@ -394,100 +306,12 @@ def convert(source,model,c):
                 warn(ts,"nonunique physical index omitted; original SQL retained")
         else:error(ts,"only CREATE TABLE, CREATE INDEX and ALTER TABLE ADD constraints are supported")
     if not tables:raise SpecError("no tables found")
-    links={}; pk_order={}; composite_unique={}
-    for table,cols,kind,value,ts in pending:
-        fields=tables[table]["fields"]
-        if any(col not in fields for col in cols):error(ts,"constraint column not declared")
-        if kind=="PK":
-            if table in pk_order or any(f["pk"] for f in fields.values()):error(ts,"duplicate primary key")
-            pk_order[table]=cols
-            for col in cols:fields[col]["pk"]=True
-        elif kind=="UNIQUE":
-            if len(cols)==1:fields[cols[0]]["unique"]=True
-            else:composite_unique.setdefault(table,set()).add(tuple(sorted(cols)))
-        elif kind=="FK":
-            if (table,cols) in links:error(ts,"duplicate FK field tuple")
-            links[table,cols]=(value,ts)
-    for t,v in tables.items():
-        keys=[k for k,f in v["fields"].items() if f["pk"]]
-        if not keys:raise SpecError(f"{t}: at least one primary key required (previously exactly one primary key)")
-        if t not in pk_order and len(keys)>1:raise SpecError(f"{t}: multiple inline primary key declarations")
-        v["pk"]=keys[0] if len(keys)==1 else list(pk_order[t])
-        for k,f in v["fields"].items():
-            if f["pk"]:
-                if f["nullable"] is True:raise SpecError(f"{t}.{k}: PK cannot be nullable")
-                f["nullable"]=False
-            elif f["nullable"] is None:
-                if dialect=="mssql" and "default_nullable" not in c:
-                    raise SpecError(f"{t}.{k}: SQL Server unspecified nullability depends on session; configure default_nullable or specify NULL/NOT NULL")
-                # PostgreSQL SERIAL expands to NOT NULL.
-                if dialect=="postgresql" and f["original_type"].lower() in {"serial","bigserial","smallserial"}:f["nullable"]=False
-                else:f["nullable"]=c.get("default_nullable",True)
-    entity_names=mapping(c,"entity_names");field_names=mapping(c,"field_names");owners=mapping(c,"owners");stores=mapping(c,"stores")
-    if not (set(entity_names)|set(owners)|set(stores))<=tables.keys():raise SpecError("unknown table mapping")
-    if not set(field_names)<={t+"."+f for t,v in tables.items() for f in v["fields"]}:raise SpecError("unknown field_names mapping")
-    ids={};fids={};lines=[]
-    for t,v in tables.items():
-        name=entity_names.get(t,t.rsplit(".",1)[-1])
-        if not ID.fullmatch(name) or name in ids.values() or name in model["entities"]:raise SpecError(f"{t}: invalid/colliding entity ID; configure entity_names")
-        ids[t]=name;owner=owners.get(t,c.get("owner"));store=stores.get(t,c.get("store"))
-        if owner not in model["components"]:raise SpecError(f"{t}: configure existing owner")
-        if store is not None and (store not in model["components"] or model["components"][store]["kind"]!="database"):raise SpecError(f"{t}: configure existing database store")
-        lines+=["",f"ENTITY {name} OWNER {owner}"]
-        seen=set()
-        for k,f in v["fields"].items():
-            q=field_names.get(t+"."+k,k)
-            if not ID.fullmatch(q) or q in seen:raise SpecError(f"{t}.{k}: invalid/colliding field ID")
-            seen.add(q);fids[t,k]=name+"."+q
-            flags=[flag for flag,on in (("PK",f["pk"]),("UNIQUE",f["unique"]),("OPTIONAL",f["nullable"])) if on]
-            lines.append(f"FIELD {name}.{q} TYPE {f['type']}"+(" "+" ".join(flags) if flags else ""))
-        if store:lines.append(f"STORE {name} IN {store}")
-    for t,groups in sorted(composite_unique.items()):
-        for cols in sorted(groups):lines.append("UNIQUE "+",".join(fids[t,f] for f in cols))
-    resolved=[]
-    for (a,cols),((target,column_names),ts) in links.items():
-        if "." not in target:
-            same=(a.rpartition(".")[0]+"."+target).lstrip(".")
-            candidates=[x for x in tables if x==target or x==same or x.rsplit(".",1)[-1]==target]
-            if len(candidates)!=1:error(ts,"unqualified FK target ambiguous or missing")
-            target=candidates[0]
-        if target not in tables:error(ts,"FK target table not declared")
-        default=tables[target]["pk"]
-        dest=column_names or ((default,) if isinstance(default,str) else tuple(default))
-        if len(cols)!=len(dest) or any(f not in tables[target]["fields"] for f in dest):error(ts,"FK target columns missing or arity differs")
-        target_pk={f for f,v in tables[target]["fields"].items() if v["pk"]}
-        unique=set(dest)==target_pk or len(dest)==1 and tables[target]["fields"][dest[0]]["unique"] or tuple(sorted(dest)) in composite_unique.get(target,set())
-        if not unique or any(tables[a]["fields"][f]["type"]!=tables[target]["fields"][d]["type"] for f,d in zip(cols,dest)):error(ts,"FK types differ or target is not unique")
-        lines.append("LINK "+",".join(fids[a,f] for f in cols)+" REFERENCES "+",".join(fids[target,d] for d in dest))
-        resolved.append({"from":",".join(a+"."+f for f in cols),"to":",".join(target+"."+d for d in dest)})
-    fragment="\n".join(lines).lstrip()+"\n"
-    with tempfile.TemporaryDirectory() as d:
-        p=Path(d)/"root.arch";p.write_text("\n".join(["SYSTEM DDLValidation"]+[f"COMPONENT {k} KIND {v['kind']}" for k,v in model["components"].items()])+"\n"+fragment)
-        compile_file(p)
-    return {"imported.arch":fragment,"import-report.json":canonical({"status":"CONVERTED_WITH_WARNINGS" if warnings else "CONVERTED","dialect":dialect,"source_ddl":original_source,"script_mode":script_mode,"tables":tables,"entity_ids":ids,"links":resolved,"warnings":warnings,"validation":"generated fragment compiled with base component kinds; base unchanged"})}
+    composite_unique, links = resolve_constraints(tables, pending, dialect, c)
+    return render_schema(tables, composite_unique, links, model, c, warnings, dialect, original_source, script_mode)
 
 def generate(model,c):
-    import json,hashlib
-    from .likec4_import import read_sources
-    _,paths=read_sources(c)
-    migration=c.get("script_mode")=="migration"
-    if len(paths)>1 and not migration:raise SpecError("multiple SQL sources require script_mode=migration")
-    reviewed=c.get("reviewed_projections",{})
-    if not isinstance(reviewed,dict) or set(reviewed)-set(paths) or reviewed and not migration:
-        raise SpecError("reviewed_projections requires migration mode and exact sources keys")
-    chunks=[];manifest=[]
-    for path in paths:
-        raw=Path(path).read_bytes();digest=hashlib.sha256(raw).hexdigest()
-        source=raw.decode("utf-8-sig");entry={"path":path,"sha256":digest}
-        if path in reviewed:
-            item=reviewed[path]
-            if not isinstance(item,dict) or set(item)!={"sha256","projection"} or item["sha256"]!=digest or not isinstance(item["projection"],str):
-                raise SpecError(f"{path}: reviewed projection requires matching original SHA-256 and projection path")
-            projected=Path(item["projection"]).read_bytes();source=projected.decode("utf-8-sig")
-            entry.update(projection=item["projection"],projection_sha256=hashlib.sha256(projected).hexdigest())
-        chunks.append(source);manifest.append(entry)
-    # A source boundary is a statement boundary; prevent accidental concatenation.
-    source="\n;\n".join(chunks)
+    import json
+    source, manifest, reviewed = load_sources(c)
     out=convert(source,model,c)
     report=json.loads(out["import-report.json"]);report["source_files"]=manifest
     if reviewed:

@@ -2,6 +2,7 @@ import argparse, json, sys, tomllib
 from pathlib import Path
 from .core import compile_file, canonical, verify, SpecError
 from .plugins import render
+from .application import generate_artifacts, verification_report
 
 def main(argv=None):
     p=argparse.ArgumentParser(prog="archspec")
@@ -39,33 +40,9 @@ def main(argv=None):
         elif a.command=="compile":
             a.out.mkdir(parents=True,exist_ok=True); (a.out/"ir.json").write_text(canonical(m),encoding="utf-8")
         elif a.command=="generate":
-            config=tomllib.loads(a.config.read_text(encoding="utf-8")) if a.config else {}
-            # Generate in memory before writing. Each plugin gets a separate folder.
-            outputs={}
-            for name in sorted(set(a.plugin)):
-                if not name.replace("-","").replace("_","").isalnum(): raise SpecError("invalid plugin name")
-                outputs[name]=render(name,m,config.get(name,{}))
-            for name,files in outputs.items():
-                root=(a.out/name)
-                root.mkdir(parents=True,exist_ok=True)
-                if not root.resolve().is_relative_to(a.out.resolve()): raise SpecError("plugin output folder escapes output root")
-                for filename,content in files.items():
-                    f=root/filename
-                    if not f.resolve().is_relative_to(root.resolve()): raise SpecError("plugin output escapes plugin folder")
-                    f.parent.mkdir(parents=True,exist_ok=True); f.write_text(content,encoding="utf-8")
+            generate_artifacts(m,a.plugin,a.config,a.out)
         elif a.command=="verify":
-            if a.evidence:
-                evidence=json.loads(a.evidence.read_text(encoding="utf-8"))
-            else:
-                config=tomllib.loads(a.config.read_text(encoding="utf-8")) if a.config else {}
-                generated=render(a.plugin,m,config.get(a.plugin,{}))
-                if "evidence.json" not in generated: raise SpecError("plugin does not produce evidence.json")
-                evidence=json.loads(generated["evidence.json"])
-            r=verify(m,evidence)
-            if a.rule:
-                if not set(a.rule)<=r["results"].keys(): raise SpecError("unknown verification rule")
-                r["results"]={k:v for k,v in r["results"].items() if k in a.rule}
-                r["selected_rules"]=sorted(set(a.rule))
+            r=verification_report(m,a.evidence,a.plugin,a.config,a.rule)
             print(canonical(r),end="")
             statuses={x["status"] for x in r["results"].values()}
             return 1 if "FAIL" in statuses else 3 if "NOT_RUN" in statuses else 0

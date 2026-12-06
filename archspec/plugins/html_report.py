@@ -3,6 +3,7 @@ import html,json,subprocess,shutil
 from ..core import canonical,compile_file,SpecError,triple
 from .diff import compare
 from .report_support import evidence_and_report,describe_rule
+from .report_graph import render_graph
 
 def generate(m,c):
     evidence, report=evidence_and_report(m,c)
@@ -13,29 +14,8 @@ def generate(m,c):
     origins={triple(v):v.get("origins",[]) for v in evidence["relations"]}
     expected=[triple(r) for r in m["relations"].values()]
     observed=sorted(set(triple(r) for r in evidence["relations"]))
-    def graph(edges,title):
-        # IDs are validated by the compiler; JSON quoted DOT strings escape labels.
-        lines=['digraph arch {','graph [rankdir=LR,bgcolor="transparent",pad=0.2];',
-               'node [shape=box,style="rounded,filled",fillcolor="#f4f7fa",color="#b8c6d5",fontname="sans-serif",fontsize=11];',
-               'edge [fontname="sans-serif",fontsize=10];']
-        for key,v in sorted(m["components"].items()):
-            lines.append(f'n_{key} [label={json.dumps(key+" / "+v["kind"])}];')
-        for a,b,mode in sorted(edges):
-            s=status[a,b,mode]
-            style="dashed" if s in {"unknown","not_observed"} else "solid"
-            lines.append(f'n_{a} -> n_{b} [label={json.dumps(mode)},color="{palette[s]}",style="{style}"];')
-        lines.append("}")
-        dot="\n".join(lines)+"\n"
-        svg=""
-        if c.get("render_graphs",True) and shutil.which("dot") and len(m["components"])<=80 and len(edges)<=300:
-            try:
-                p=subprocess.run(["dot","-Tsvg"],input=dot,text=True,capture_output=True,timeout=20)
-                if p.returncode==0 and "<svg" in p.stdout:
-                    svg=p.stdout[p.stdout.index("<svg"):].replace("<svg ","<svg role=\"img\" aria-label=\""+esc(title)+"\" ",1)
-            except (OSError,subprocess.TimeoutExpired): pass
-        return dot,svg
-    expected_dot,expected_svg=graph(expected,"Expected architecture")
-    observed_dot,observed_svg=graph(observed,"Observed architecture")
+    expected_dot,expected_svg=render_graph(m,c,status,palette,expected,"Expected architecture")
+    observed_dot,observed_svg=render_graph(m,c,status,palette,observed,"Observed architecture")
     count={k:len(v) for k,v in report["comparison"].items()}
     rules=report["results"]
     counts={s:sum(v["status"]==s for v in rules.values()) for s in ("PASS","FAIL","NOT_RUN")}

@@ -5,3 +5,4 @@ RULE NoCycles ACYCLIC DEPENDENCIES
 RULE PluginAPIRequiresCore REQUIRE RELATION plugins_core
 
 RULE NoSkillInstallerInCore FORBID FROM Core TO SkillInstaller VIA dependency
+RULE NoApplicationInCore FORBID FROM Core TO Application VIA dependency

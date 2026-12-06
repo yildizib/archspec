@@ -7,7 +7,7 @@
     "assets/runtime/archspec/core.py": "30775cb74caf6b68a7251795b88a0e4482d7f6d453bcf48cde9f7117fbd35d0c",
     "assets/runtime/archspec/plugins/JpaSourceScanner.java": "689c6229b9bacb42f54c83af263515bfd7a252c577aa343cede5df7a90d2199f",
     "assets/runtime/archspec/plugins/SourceScanner.java": "f7505925cdd8fbcf142041309490dc7e90ca570584dcba17369b10766ee1c61f",
-    "assets/runtime/archspec/plugins/__init__.py": "4991334a356fc2b247aea5f2e8697ddc1ecc2e1e65e237e538eb452b81ecea25",
+    "assets/runtime/archspec/plugins/__init__.py": "99af5783dbceceecbafe2ef46be6bda30c5ed8eeb9ecdad927818ef053019058",
     "assets/runtime/archspec/plugins/ai_context.py": "d81d5a28878d2eef5b0dc79d59adaf4840a6d513c6eac4d951cabd9aee79e697",
     "assets/runtime/archspec/plugins/archunit.py": "32a1b23c32022e875de674c1196e04aa3e824ffbd2eaacc50de89cada95281a4",
     "assets/runtime/archspec/plugins/diff.py": "a06b8b57c2591aee89f2f26ad5cad427892e4adef6105a82e99018c99f1ce045",

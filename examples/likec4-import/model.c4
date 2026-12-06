@@ -1,0 +1,21 @@
+specification {
+  element system
+  element component
+  element database
+}
+model {
+  service = system 'Vehicle service' {
+    reception = component 'Reception' {
+      description 'Accept vehicle visits'
+    }
+    workshop = component 'Workshop'
+    reception -> workshop 'accepts'
+  }
+  db = database 'Vehicle database'
+  service.workshop -> db 'stores'
+}
+views {
+  view index {
+    include *
+  }
+}

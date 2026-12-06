@@ -1,0 +1,5 @@
+[sql_ddl_import]
+source = "examples/sql-ddl-import/oracle.sql"
+dialect = "oracle"
+owner = "Workshop"
+store = "Database"

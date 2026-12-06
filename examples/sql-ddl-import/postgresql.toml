@@ -1,0 +1,5 @@
+[sql_ddl_import]
+source = "examples/sql-ddl-import/postgresql.sql"
+dialect = "postgresql"
+owner = "Workshop"
+store = "Database"

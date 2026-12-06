@@ -1,0 +1,1 @@
+{"covered_modes":["dependency","sql"],"relations":[{"from":"Reception","to":"Workshop","mode":"dependency"},{"from":"Workshop","to":"Database","mode":"sql"}]}

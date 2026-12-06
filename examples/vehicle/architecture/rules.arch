@@ -1,0 +1,8 @@
+RULE NoReceptionDatabase FORBID FROM Reception TO Database VIA sql
+RULE WorkshopIndependent FORBID FROM Workshop TO Reception VIA dependency
+RULE ReceptionDependency REQUIRE RELATION reception_dep
+RULE ClosedDependencies CLOSED DEPENDENCIES
+RULE NoCycles ACYCLIC DEPENDENCIES
+
+QUALITY IntakeLatency TARGET Workshop.Accept METRIC P95_LATENCY_MS <= 200
+QUALITY IntakeErrorRate TARGET Workshop.Accept METRIC ERROR_RATE_PCT < 1

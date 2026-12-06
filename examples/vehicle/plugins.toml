@@ -1,0 +1,27 @@
+[archunit.packages]
+Reception = "example.reception"
+Workshop = "example.workshop"
+
+[k6]
+base_url = "http://localhost:8080"
+
+[k6.targets."Workshop.Accept"]
+path = "/visits"
+method = "POST"
+body = { vin = "DEMO-VIN", mileage = 1000 }
+expected_statuses = [201]
+vus = 2
+duration_seconds = 10
+
+[python_imports]
+source_root = "examples/vehicle/code"
+
+[python_imports.packages]
+Reception = "example.reception"
+Workshop = "example.workshop"
+
+[java_scanner]
+source_roots = ["examples/vehicle/java/src/main/java"]
+[java_scanner.packages]
+Reception = "example.reception"
+Workshop = "example.workshop"

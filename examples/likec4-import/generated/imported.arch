@@ -1,0 +1,7 @@
+SYSTEM VehicleService
+COMPONENT service KIND system
+COMPONENT reception KIND module WITHIN service DESCRIPTION 'Accept vehicle visits'
+COMPONENT workshop KIND module WITHIN service
+COMPONENT db KIND database
+RELATION rel_reception_workshop_call FROM reception TO workshop VIA call
+RELATION rel_workshop_db_sql FROM workshop TO db VIA sql

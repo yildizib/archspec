@@ -1,0 +1,5 @@
+[sql_ddl_import]
+source = "examples/sql-ddl-import/mysql.sql"
+dialect = "mysql"
+owner = "Workshop"
+store = "Database"

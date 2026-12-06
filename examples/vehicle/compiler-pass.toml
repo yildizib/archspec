@@ -1,0 +1,14 @@
+[java_scanner]
+backend = "compiler"
+source_roots = ["examples/vehicle/java/src/main/java"]
+[java_scanner.packages]
+Reception = "example.reception"
+Workshop = "example.workshop"
+
+[html_report]
+baseline = "examples/vehicle/baseline/system.arch"
+evidence = "examples/vehicle/compiler-pass/java_scanner/evidence.json"
+
+[ai_context]
+evidence = "examples/vehicle/compiler-pass/java_scanner/evidence.json"
+component = "Workshop"

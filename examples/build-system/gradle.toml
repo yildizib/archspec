@@ -1,0 +1,8 @@
+[java_scanner]
+build = "gradle"
+project_dir = "examples/build-system"
+backend = "compiler"
+prepare = true
+[java_scanner.packages]
+Reception = "example.reception"
+Workshop = "example.workshop"

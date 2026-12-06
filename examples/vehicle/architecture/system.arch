@@ -1,0 +1,15 @@
+SYSTEM VehicleService
+
+IMPORT "reception.arch"
+IMPORT "workshop.arch"
+IMPORT "rules.arch"
+IMPORT "flows.arch"
+
+COMPONENT ServiceApp KIND container DESCRIPTION "Modular monolith"
+COMPONENT Database KIND database DESCRIPTION "Service records"
+
+RELATION accept FROM Reception TO Workshop VIA http
+RELATION save FROM Workshop TO Database VIA sql
+RELATION reception_dep FROM Reception TO Workshop VIA dependency
+
+DECISION ModularMonolith BECAUSE "Keep operations and deployment simple" ENFORCED_BY ClosedDependencies,NoCycles

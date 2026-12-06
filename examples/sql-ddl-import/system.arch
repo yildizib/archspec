@@ -1,0 +1,3 @@
+SYSTEM VehicleService
+COMPONENT Workshop KIND module
+COMPONENT Database KIND database

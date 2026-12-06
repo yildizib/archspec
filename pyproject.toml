@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "archspec-experimental"
+version = "0.4.5.4"
+description = "Small architecture contract language with independent plugins"
+requires-python = ">=3.11"
+[project.scripts]
+archspec = "archspec.__main__:main"
+[tool.setuptools.packages.find]
+include = ["archspec*"]
+
+[tool.setuptools.package-data]
+"archspec.plugins.java_scanner" = ["SourceScanner.java", "gradle_model.init.gradle"]
+"archspec.plugins.java_jpa_scanner" = ["JpaSourceScanner.java"]
+"archspec" = ["skill_bundle/SKILL.template.md", "skill_bundle/agents/*.yaml", "skill_bundle/references/*.md"]

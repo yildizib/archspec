@@ -1,0 +1,12 @@
+ENTITY car OWNER Workshop
+FIELD car.vin TYPE STRING PK
+FIELD car.plate TYPE STRING OPTIONAL
+FIELD car.registered_at TYPE DATETIME OPTIONAL
+STORE car IN Database
+
+ENTITY visit OWNER Workshop
+FIELD visit.id TYPE UUID PK
+FIELD visit.vin TYPE STRING
+FIELD visit.mileage TYPE INT
+STORE visit IN Database
+LINK visit.vin REFERENCES car.vin

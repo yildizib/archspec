@@ -59,6 +59,24 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(self.scan("java_scanner", config)[0], "FAIL")
 
 
+    def test_cached_inventory_and_unused_import(self):
+        (self.root / "A.java").write_text("package app.a; import app.b.B; public class A {}")
+        (self.root / "B.java").write_text("package app.b; public class B {}")
+        config = {"source_roots": [str(self.root)]}
+        self.assertEqual(self.scan("java_scanner", config)[0], "FAIL")
+        config.update(backend="compiler", require_full_roots=True,
+                      source_files=sorted(map(str, self.root.glob("*.java"))),
+                      cache_dir=str(self.root / "cache"))
+        self.assertEqual(self.scan("java_scanner", config)[0], "PASS")
+        self.assertTrue(self.scan("java_scanner", config)[1]["cache"]["hit"])
+        (self.root / "Extra.java").write_text("package app.a; class Extra {}")
+        status, evidence = self.scan("java_scanner", config)
+        self.assertEqual(status, "NOT_RUN")
+        self.assertFalse(evidence["cache"]["hit"])
+        self.assertEqual(evidence["discovered_files"], 3)
+        self.assertEqual(evidence["selected_files"], 2)
+
+
 class GateTests(unittest.TestCase):
     def test_required_results_and_schema(self):
         from tools.ci_gate import check

@@ -49,7 +49,7 @@
     "assets/runtime/archspec/plugins/mermaid/__init__.py": "e20362c05b6d8c92524b02ce31bfa90f364680de63eb2d04f614cc0f1d0d8ef2",
     "assets/runtime/archspec/plugins/mermaid_erd_import/__init__.py": "baf6b5ebc6dcfee5dde2cd9d601ad24b3119f2d20c0754e2d1a07f7aebdeab10",
     "assets/runtime/archspec/plugins/mermaid_erd_import/parser.py": "dacde3a8636a093fa8adfa14f320b569e1df14780c60bc171bfd2bc341ab9f9b",
-    "assets/runtime/archspec/plugins/python_imports/__init__.py": "264fafe7abbb45258cf18c09e97cdc4349945f4277f0fe9c494e25bca0157a01",
+    "assets/runtime/archspec/plugins/python_imports/__init__.py": "b76bc70669dc6ac157eb92a19a0052fcf3d68d8c6f6935a0f3e1075929164b7b",
     "assets/runtime/archspec/plugins/schema_verify/__init__.py": "5abba3969a91a451a3909d1d202494cf7788bae03f95acd5bf817999454c4090",
     "assets/runtime/archspec/plugins/schema_verify/comparison.py": "301683940f9915ac51ccdefa762b90fd4243618d491f1eddf58c260bc679ae17",
     "assets/runtime/archspec/plugins/schema_verify/sources.py": "7aa0f16fba72418fb5a6ff52ac507972fd142e14b4760b4542035a4d84fadff5",

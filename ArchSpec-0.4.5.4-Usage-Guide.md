@@ -659,3 +659,16 @@ Copy it into the target project's `src/test/java/` and commit the generated sour
 The class carries `@javax.annotation.processing.Generated("ArchSpec")`. Regenerate
 after changes to the applicable contract or package bindings, and run the committed
 test on ordinary application changes.
+
+### Reading rule explanations
+
+Each HTML rule row begins with a summary of the decision and available scope.
+Expand the source locations to inspect the complete origin list. The contract,
+violations, graphs, coverage diagnostics and JSON artifacts remain available.
+Schema verification adds a summary above each comparison's existing findings.
+
+To show executed bytecode checks alongside the source decisions, set
+`archunit_junit_xml = "build/test-results/test/TEST-ArchitectureConformanceTest.xml"`
+under `[html_report]`. Supply JUnit XML produced for the same contract and
+application revision. Matching generated test names appear as separate observations.
+The report does not infer test execution or explain differences without evidence.

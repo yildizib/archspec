@@ -4,6 +4,7 @@ from ...core import canonical,compile_file,SpecError,triple
 from ..diff import compare
 from ..common.report_support import evidence_and_report,describe_rule
 from .graph import render_graph
+from .summary import explain, junit_observations, scan_inventory
 
 def generate(m,c):
     evidence, report=evidence_and_report(m,c)
@@ -11,7 +12,11 @@ def generate(m,c):
     palette={"matched":"#23865e","unexpected":"#b73b3b","not_observed":"#b77a20","unknown":"#7890a5"}
     categories={"matched":"Matched","unexpected":"Unexpected","not_observed":"Not observed","unknown":"Unknown"}
     status={triple(v):k for k,vs in report["comparison"].items() for v in vs}
-    origins={triple(v):v.get("origins",[]) for v in evidence["relations"]}
+    origins = {}
+    for relation in evidence["relations"]:
+        origins.setdefault(triple(relation), []).extend(relation.get("origins", []))
+    inventory = scan_inventory(evidence)
+    junit = junit_observations(c.get("archunit_junit_xml"), m["rules"])
     expected=[triple(r) for r in m["relations"].values()]
     observed=sorted(set(triple(r) for r in evidence["relations"]))
     expected_dot,expected_svg=render_graph(m,c,status,palette,expected,"Expected architecture")
@@ -31,7 +36,14 @@ def generate(m,c):
     rule_rows=[]
     for k,r in sorted(rules.items(),key=lambda x:({"FAIL":0,"NOT_RUN":1,"PASS":2}[x[1]["status"]],x[0])):
         detail=describe_rule(m["rules"][k]) if k in m["rules"] else str(m["quality"][k])
-        rule_rows.append(f'<tr><td>{esc(k)}</td><td><b class="{r["status"]}">{r["status"]}</b></td><td>{esc(detail)}</td><td>{esc(json.dumps(r["violations"],ensure_ascii=False))}</td></tr>')
+        summary, locations = explain(m, k, r, evidence, origins, inventory)
+        observations = junit.get(k, [])
+        attachments = ""
+        for title, items in (("Source locations", locations), ("ArchUnit JUnit observations", observations)):
+            if items:
+                attachments += f"<details><summary>{title} ({len(items)})</summary><pre>{esc(json.dumps(items, ensure_ascii=False, indent=2))}</pre></details>"
+        independent = "".join(f"<div>ArchUnit JUnit: {esc(item['status'])}</div>" for item in observations)
+        rule_rows.append(f'<tr><td>{esc(k)}</td><td><b class="{r["status"]}">{r["status"]}</b></td><td><p>{esc(summary)}</p>{independent}{esc(detail)}{attachments}</td><td>{esc(json.dumps(r["violations"],ensure_ascii=False))}</td></tr>')
     diagnostics=evidence.get("compiler_errors",[])
     diagnostic_html=""
     discovered=evidence.get("discovered_files")
@@ -74,7 +86,8 @@ def generate(m,c):
 <div class="grid"><section><h2>Expected architecture</h2>{expected_svg or "<p>Graph rendering unavailable; use the relation tables below or expected.dot.</p>"}</section><section><h2>Observed architecture</h2><p class="muted">Only observed edges shown.</p>{observed_svg or "<p>Graph rendering unavailable; use the relation tables below or observed.dot.</p>"}</section></div>
 <div class="legend">{''.join(f'<span style="color:{palette[k]}">● {categories[k]}</span>' for k in categories)}</div>
 <section><h2>Rule results</h2><div class="scroll"><table><thead><tr><th>Rule</th><th>Status</th><th>Contract</th><th>Violations</th></tr></thead><tbody>{''.join(rule_rows)}</tbody></table></div></section>
-{coverage_summary}{diagnostic_html}{tables}{baseline_html}</body></html>'''
+{coverage_summary}{diagnostic_html}{tables}{baseline_html}
+<details><summary>Complete source evidence</summary><pre>{esc(canonical(evidence))}</pre></details></body></html>'''
     out={"report.html":doc,"expected.dot":expected_dot,"observed.dot":observed_dot,"report.json":canonical(report),"evidence.json":canonical(evidence)}
     if changes is not None: out["changes.json"]=canonical(changes)
     # report is not an evidence-producing scanner; avoid ambiguity of verify --plugin.

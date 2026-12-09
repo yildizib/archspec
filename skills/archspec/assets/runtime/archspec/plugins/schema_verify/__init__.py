@@ -47,7 +47,11 @@ def generate(model,c):
     md=["# Schema verification",f"**{status}** — {totals['PASS']} PASS / {totals['FAIL']} FAIL / {totals['NOT_RUN']} NOT_RUN","",
         "Schema verification is separate from core architecture-rule verification.",""]
     for r in results:
-        md += [f"## {r['expected']} → {r['actual']}: {r['status']}","", "| Status | Check | Subject | Expected | Actual |","|---|---|---|---|---|"]
+        representative = next((x for x in r["checks"] if x["status"] == r["status"]), None)
+        decision = (f"{representative['code']} on {representative['subject']} returned {r['status']}"
+                    if representative and r["status"] != "PASS" else f"{r['counts']['PASS']} configured checks passed")
+        summary = f"{decision} comparing {r['expected']} ({loaded[r['expected']]['producer']}) to {r['actual']} ({loaded[r['actual']]['producer']})."
+        md += [f"## {r['expected']} → {r['actual']}: {r['status']}","",summary,"", "| Status | Check | Subject | Expected | Actual |","|---|---|---|---|---|"]
         def cell(v):return str(v).replace("|","\\|").replace("\n"," ")
         for x in r["checks"]:
             if x["status"]!="PASS":md.append("| "+" | ".join(cell(x[k]) for k in ("status","code","subject","expected","actual"))+" |")

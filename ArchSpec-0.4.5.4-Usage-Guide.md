@@ -653,3 +653,9 @@ under `[java_scanner]`. The compiler otherwise verifies the selected sources.
 Inspect `source_coverage` for the backend, roots, file counts and exclusions.
 The lexical backend counts imports, including unused imports. The compiler backend
 reports resolved uses. The roots define the boundary of both checks.
+
+The ArchUnit generator writes `<out>/archunit/ArchitectureConformanceTest.java`.
+Copy it into the target project's `src/test/java/` and commit the generated source.
+The class carries `@javax.annotation.processing.Generated("ArchSpec")`. Regenerate
+after changes to the applicable contract or package bindings, and run the committed
+test on ordinary application changes.

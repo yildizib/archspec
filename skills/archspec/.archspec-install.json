@@ -23,7 +23,7 @@
     "assets/runtime/archspec/plugins/_compat/schema_sources.py": "1350c237685ef114b0645bf23cea5b51d6af591fe1698e0fbdf7e5612ba730f1",
     "assets/runtime/archspec/plugins/_compat/sql_ddl/__init__.py": "4000a06b56356f36de3e1db9a360f8481601e60e7d84ac9caef8174920d0ce7f",
     "assets/runtime/archspec/plugins/ai_context/__init__.py": "05e81621350ce479e1775cef0fd495b7d90a74665bec1625e7df5b4771a46ede",
-    "assets/runtime/archspec/plugins/archunit/__init__.py": "19c8da175455f53aef0211059f3e3e4b8ff87c52420f8221a8cc73a95cb74de2",
+    "assets/runtime/archspec/plugins/archunit/__init__.py": "e60310da85e7cfd72b6fc6ba34aaa9bc72bfbd446d5bd4b2dc161e7589765f45",
     "assets/runtime/archspec/plugins/common/__init__.py": "8c2b99d08351d33a368438bad5c7e24603264b38f6c5edcdaa5e13a1f174706b",
     "assets/runtime/archspec/plugins/common/import_support.py": "f43c26491f0d7c3596c02b4643ad7031123bdc33f26b51a30a088b81f681e120",
     "assets/runtime/archspec/plugins/common/java_support.py": "ee3069575579ca03c9a19c0a3d998f67d4da888bf49ba438f24f071dc6053e15",

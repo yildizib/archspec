@@ -57,3 +57,19 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(evidence["excluded_file_paths"], ["C.java"])
         config["source_files"] = files[1:]
         self.assertEqual(self.scan("java_scanner", config)[0], "FAIL")
+
+
+class GateTests(unittest.TestCase):
+    def test_required_results_and_schema(self):
+        from tools.ci_gate import check
+        good = {"format": "archspec.schema-verification/v1", "status": "PASS",
+                "counts": {"PASS": 1}, "comparisons": [{"checks": [{"status": "PASS"}]}]}
+        passing = {"results": {"A": {"status": "PASS"}}}
+        self.assertFalse(check(passing, good, ["A"]))
+        self.assertTrue(check({"results": {}}, good, ["A"]))
+        self.assertTrue(check(passing, good, ["A", "B"]))
+        self.assertTrue(check({"results": {"A": {"status": "NOT_RUN"}}}, good, ["A"]))
+        self.assertFalse(check({"results": {**passing["results"], "B": {"status": "NOT_RUN"}}}, good, ["A"]))
+        bad = {**good, "status": "FAIL", "comparisons": [{"checks": [
+            {"code": "COLUMN_EXISTS", "subject": "owners.telephone", "status": "FAIL"}]}]}
+        self.assertIn("COLUMN_EXISTS owners.telephone: FAIL", check(passing, bad, ["A"]))

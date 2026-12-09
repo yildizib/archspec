@@ -630,3 +630,26 @@ Example prompts:
 - [ ] Review intentional architecture changes through the semantic diff.
 
 ArchSpec's purpose is to make architectural expectations explicit, reviewable and continuously verifiable. Verification is always limited to the supplied evidence and supported plugin capabilities.
+
+### Require architectural and schema checks in CI
+
+Run both producers in a fresh output directory, then evaluate their JSON reports.
+Use the same explicit rule names in both steps. In a shell with `set -e`:
+
+```sh
+out=$(mktemp -d)
+python -m archspec verify architecture/system.arch --plugin java_scanner \
+  --config plugins.toml --rule NoCycles > "$out/architecture.json"
+python -m archspec generate architecture/system.arch --plugin schema_verify \
+  --config plugins.toml --out "$out"
+python tools/ci_gate.py "$out/architecture.json" \
+  "$out/schema_verify/schema-verification.json" --rule NoCycles
+```
+
+A required rule must be present and PASS. Every schema check in this configuration
+is required. Missing reports and empty results block the gate. To verify the full
+inventory under the configured Java source roots, set `require_full_roots = true`
+under `[java_scanner]`. The compiler otherwise verifies the selected sources.
+Inspect `source_coverage` for the backend, roots, file counts and exclusions.
+The lexical backend counts imports, including unused imports. The compiler backend
+reports resolved uses. The roots define the boundary of both checks.

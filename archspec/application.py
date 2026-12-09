@@ -43,6 +43,11 @@ def verification_report(model, evidence_path, plugin, config_path, rules):
         evidence = json.loads(generated["evidence.json"])
 
     report = verify(model, evidence)
+    if evidence.get("backend") in {"jdk-compiler", "lexical"}:
+        fields = ("backend", "source_roots", "discovered_files", "selected_files",
+                  "scanned_files", "excluded_files", "excluded_file_paths", "modules",
+                  "excluded_modules", "compiler_errors")
+        report["source_coverage"] = {key: evidence[key] for key in fields if key in evidence}
     if rules:
         if not set(rules) <= report["results"].keys():
             raise SpecError("unknown verification rule")

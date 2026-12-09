@@ -38,6 +38,8 @@ def tokens(src,filename):
     return output
 
 def _generate(m,c):
+    if type(c.get("require_full_roots", False)) is not bool:
+        raise SpecError("require_full_roots must be boolean")
     if "build" in c or "build_model" in c:
         if c.get("backend","compiler") not in {"compiler","auto"}: raise SpecError("build resolution requires compiler backend")
         from .build import scan_build
@@ -47,6 +49,8 @@ def _generate(m,c):
         from .compiler import generate as compiler_generate
         return compiler_generate(m,c)
     if backend!="lexical": raise SpecError("unknown Java scanner backend")
+    if "source_files" in c:
+        raise SpecError("source_files selection requires compiler backend")
     raw=c.get("source_roots")
     if not isinstance(raw,list) or not raw or not all(isinstance(x,str) for x in raw):
         raise SpecError("java_scanner requires source_roots array")
@@ -124,7 +128,7 @@ def _generate(m,c):
     evidence={"covered_modes":["dependency"] if not missing and not unmapped and not unresolved and not skipped and scanned else [],
               "relations":[{"from":a,"to":b,"mode":"dependency","origins":[{"file":f,"kind":k,"reference":r} for f,k,r in sorted(v)]} for (a,b),v in sorted(edges.items())],
               "scope":"lexical Java source imports and explicit qualified references between mapped packages; unused imports count; no symbol resolution, reflection or runtime calls",
-              "backend":"lexical","discovered_files":len(allfiles),"scanned_file_paths":sorted(display for _,pkg,_,display in parsed if match(pkg)),"scanned_files":scanned,"mapped_components":sorted(found),"missing_components":sorted(missing),"unmapped_files":unmapped,"unresolved_references":unresolved,"skipped_files":skipped,"package_matching":matcher.mode,"exact_packages":sorted(matcher.exact)}
+              "backend":"lexical","source_roots":list(map(str,roots)),"excluded_file_paths":[],"excluded_files":0,"selected_files":len(allfiles),"discovered_files":len(allfiles),"scanned_file_paths":sorted(display for _,pkg,_,display in parsed if match(pkg)),"scanned_files":scanned,"mapped_components":sorted(found),"missing_components":sorted(missing),"unmapped_files":unmapped,"unresolved_references":unresolved,"skipped_files":skipped,"package_matching":matcher.mode,"exact_packages":sorted(matcher.exact)}
     return {"evidence.json":canonical(evidence)}
 
 

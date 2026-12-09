@@ -136,6 +136,7 @@ def resolve(c):
             temp=Path(d)
             modules,skipped=(_maven if kind=="maven" else _gradle)(root,exe,args,offline,timeout,c,temp)
     final=[]; used=set(); ids=set()
+    excluded_modules = {}
     for mod in modules:
         mid=mod.get("id")
         if not isinstance(mid,str) or not mid or mid in ids: raise SpecError("invalid or duplicate build module")
@@ -153,7 +154,11 @@ def resolve(c):
             files=sorted({(directory/x).resolve() for x in requested})
             if not set(files)<=set(allfiles): raise SpecError(f"{mid}: invalid Gradle source file list")
         else: files=allfiles
-        if not files: skipped.append(mid); continue
+        if not files:
+            if allfiles:
+                excluded_modules[mid] = {"source_roots":list(map(str, roots)), "excluded_file_paths":list(map(str, allfiles))}
+            skipped.append(mid)
+            continue
         if used.intersection(files): raise SpecError(f"{mid}: duplicate source file across modules")
         used.update(files)
         rawcp=mod["classpath"]
@@ -202,7 +207,7 @@ def resolve(c):
     for key in ("module_profiles","module_classpaths","module_paths"):
         if not set(c.get(key,{}))<=ids:raise SpecError(key+" contains unknown module ID")
     if not final: raise SpecError("no production Java modules found")
-    return {"build":kind,"project_dir":str(root),"modules":final,"skipped":sorted(set(skipped)),"offline":offline,"prepared":c.get("prepare",False)}
+    return {"excluded_modules":excluded_modules,"build":kind,"project_dir":str(root),"modules":final,"skipped":sorted(set(skipped)),"offline":offline,"prepared":c.get("prepare",False)}
 
 def scan_build(m,c):
     from .compiler import generate as compile_scan
@@ -227,13 +232,15 @@ def scan_build(m,c):
             key=r["from"],r["to"],r["mode"]
             origins=all_edges.setdefault(key,[])
             origins.extend(dict(x,module=mid) for x in r["origins"])
-        reports.append({"id":mid,"scanned_files":ev["scanned_files"],"expected_files":len(mod["source_files"]),"classpath_entries":len(mod["classpath"]),"java_release":ev.get("java_release"),"java_profile":ev.get("java_profile"),"module_path_entries":len(mod["module_path"]),"cache":ev.get("cache"),"compiler_error_count":len(ev["compiler_errors"]),"scanned_file_paths":ev.get("scanned_file_paths",[])})
+        reports.append({**{key:ev[key] for key in ("source_roots","discovered_files","selected_files","excluded_files","excluded_file_paths")}, "id":mid,"scanned_files":ev["scanned_files"],"expected_files":len(mod["source_files"]),"classpath_entries":len(mod["classpath"]),"java_release":ev.get("java_release"),"java_profile":ev.get("java_profile"),"module_path_entries":len(mod["module_path"]),"cache":ev.get("cache"),"compiler_error_count":len(ev["compiler_errors"]),"scanned_file_paths":ev.get("scanned_file_paths",[])})
     required={k for k,v in m["components"].items() if v["kind"] in {"module","service","adapter","port","worker","ui"}}
     required|={r[s] for r in m["relations"].values() if r["mode"]=="dependency" for s in ("from","to")}
     required|={r[s] for r in m["rules"].values() if r["kind"]=="forbid" and r["mode"]=="dependency" for s in ("from","to")}
     missing=(required|set(c.get("packages",{})))-mapped
     complete=not errors and not unmapped and not missing and all(x["scanned_files"]==x["expected_files"] for x in reports)
-    evidence={"scope":"JDK source semantic references among mapped packages, resolved separately per Maven/Gradle production module; no annotation processing or runtime execution",
+    if c.get("require_full_roots") and (build["excluded_modules"] or any(x["excluded_files"] for x in reports)):
+        complete = False
+    evidence={"excluded_modules":build["excluded_modules"],"scope":"JDK source semantic references among mapped packages, resolved separately per Maven/Gradle production module; no annotation processing or runtime execution",
               "backend":"jdk-compiler","build":build["build"],"jpms_modules":jpms,"reactor_artifact_freshness":"prepared by build" if build["prepared"] else "provided binary classpath; source freshness not verified","package_matching":c.get("package_matching","strict"),"exact_packages":sorted(c.get("packages",{})) if c.get("package_matching")=="exact" else sorted(c.get("exact_packages",[])),"covered_modes":["dependency"] if complete else [],
               "scanned_files":count,"mapped_components":sorted(mapped),"missing_components":sorted(missing),
               "unmapped_files":unmapped,"compiler_errors":errors,"modules":reports,"skipped_modules":build["skipped"],

@@ -37,6 +37,7 @@ import org.junit.jupiter.api.Test;
 import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+@javax.annotation.processing.Generated("ArchSpec")
 public class ArchitectureConformanceTest {
     static final Map<String,String> PACKAGES = Map.ofEntries(
         __ENTRIES__

@@ -17,6 +17,7 @@ def _generate(m,c):
     if any(not r.is_dir() for r in roots): raise SpecError("source root missing")
     matcher=PackageMatcher(m,c);bindings=matcher.bindings;match=matcher.package
     files=sorted({f.resolve() for r in roots for f in r.rglob("*.java") if f.resolve().is_relative_to(r)})
+    candidates = set(files)
     if "source_files" in c:
         requested=c["source_files"]
         if not isinstance(requested,list) or any(not isinstance(x,str) for x in requested): raise SpecError("invalid source_files")
@@ -91,9 +92,13 @@ def _generate(m,c):
     required|={r[s] for r in m["rules"].values() if r["kind"]=="forbid" and r["mode"]=="dependency" for s in ("from","to")}
     missing=(required|set(bindings))-found
     complete=not errors and not missing and not unmapped and len(units)+len(descriptor_files)==len(files)
-    evidence={"scope":"JDK compiler-resolved Java source type/member references among mapped packages; no annotation processing, reflection, DI runtime or generated code; unused imports excluded",
+    excluded = sorted(display(f) for f in candidates.difference(files))
+    if c.get("require_full_roots", False) and excluded:
+        complete = False
+    evidence={"source_roots":list(map(str, roots)), "selected_files":len(files),
+              "excluded_file_paths":excluded, "excluded_files":len(excluded), "scope":"JDK compiler-resolved Java source type/member references among mapped packages; no annotation processing, reflection, DI runtime or generated code; unused imports excluded",
               "backend":"jdk-compiler","java_release":release,"java_profile":profile,"release_source":release_source,"jpms_modules":list(modules.values()),"jpms_binding":jpms,"module_path_entries":len(mp),"jpms_source_path":bool(descriptors),"package_matching":matcher.mode,"exact_packages":sorted(matcher.exact),"covered_modes":["dependency"] if complete else [],
-              "discovered_files":len(files),"scanned_file_paths":sorted(display(f) for f in set(units)|descriptor_files),"scanned_files":len(units)+len(descriptor_files),"mapped_components":sorted(found),"missing_components":sorted(missing),
+              "discovered_files":len(candidates),"scanned_file_paths":sorted(display(f) for f in set(units)|descriptor_files),"scanned_files":len(units)+len(descriptor_files),"mapped_components":sorted(found),"missing_components":sorted(missing),
               "unmapped_files":unmapped,"compiler_errors":errors,
               "relations":[{"from":a,"to":b,"mode":"dependency","origins":[{"file":f,"line":ln,"column":col,"reference":ref} for f,ln,col,ref in sorted(v)]} for (a,b),v in sorted(edges.items())]}
     return {"evidence.json":canonical(evidence)}

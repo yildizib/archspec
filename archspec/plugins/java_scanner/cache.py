@@ -34,6 +34,7 @@ def fingerprint(m,c):
     # Include exact selected files as well as the inventory: changes, adds and removals invalidate.
     files=sorted({p.resolve() for r in roots for p in r.rglob("*.java") if p.resolve().is_relative_to(r)})
     if "source_files" in c:
+        h.update(canonical([str(path) for path in files]).encode())
         selected={Path(x).resolve() for x in c["source_files"]}
         if not selected<=set(files):raise SpecError("source_files outside source roots")
         # Named compilation uses sourcepath roots for javac module resolution.

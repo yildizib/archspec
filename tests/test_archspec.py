@@ -105,6 +105,7 @@ class PluginTests(unittest.TestCase):
         with self.assertRaises(SpecError): render("k6",self.m,c)
     def test_archunit(self):
         s=render("archunit",self.m,self.config["archunit"])
+        self.assertIn('@javax.annotation.processing.Generated("ArchSpec")', s["ArchitectureConformanceTest.java"])
         self.assertIn("getDirectDependenciesFromSelf",s["ArchitectureConformanceTest.java"])
         self.assertIn("NOT_RUN",s["generation-report.json"])
         self.assertIn("not a static dependency rule",s["generation-report.json"])
